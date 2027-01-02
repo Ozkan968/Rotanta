@@ -1,0 +1,22 @@
+name: surum
+on:
+  push:
+    branches: [main]
+    paths: [Rotanta.apk]
+permissions:
+  contents: write
+jobs:
+  surum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: APK surum kodunu surum.txt dosyasina yaz
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          CODE=$("$AAPT" dump badging Rotanta.apk | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+          test -n "$CODE"
+          echo "$CODE" > surum.txt
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add surum.txt
+          git diff --cached --quiet || (git commit -m "surum $CODE" && git push)
